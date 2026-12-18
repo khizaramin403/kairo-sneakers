@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Layers, RotateCcw, Shuffle, Undo2 } from 'lucide-react'
 import { ViewerScene } from '../components/three/Scenes'
 import SneakerArt from '../components/SneakerArt'
+import { Photo } from '../components/Photo'
 import { Button } from '../components/ui/Controls'
 import { PALETTE, SIZES, ZONES, shoes } from '../data/shoes'
 import { money, useApp } from '../context/AppContext'
@@ -68,8 +69,8 @@ export default function Customize() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Start from</p>
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {shoes.map((s) => (
-              <button key={s.id} onClick={() => preset(s)} aria-label={`${s.name} ${s.colorway}`} className="w-20 shrink-0 rounded-xl bg-paper-100 p-1.5 transition hover:bg-paper-200">
-                <SneakerArt colors={s.colors} className="w-full" />
+              <button key={s.id} onClick={() => preset(s)} aria-label={`${s.name} ${s.colorway}`} title={`${s.name} ${s.colorway}`} className="relative size-16 shrink-0 overflow-hidden rounded-xl ring-ink-950 transition hover:ring-2">
+                <Photo id={s.img} alt="" w={160} sizes="64px" className="absolute inset-0" />
               </button>
             ))}
           </div>

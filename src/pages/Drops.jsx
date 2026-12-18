@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Bell, Check } from 'lucide-react'
 import { PageHeader } from '../components/layout/Layout'
-import SneakerArt from '../components/SneakerArt'
+import { Photo, TiltPhoto } from '../components/Photo'
 import Countdown from '../components/Countdown'
 import { drops, shoes } from '../data/shoes'
 import { money, useApp } from '../context/AppContext'
@@ -54,7 +54,7 @@ export default function Drops() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className={`grid items-center gap-8 overflow-hidden rounded-[36px] p-6 sm:p-10 lg:grid-cols-[1.2fr_1fr] ${hot ? 'bg-ink-950 text-paper-50' : 'bg-paper-100'}`}
+              className={`grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[36px] p-6 sm:p-10 lg:grid-cols-[1.2fr_1fr] ${hot ? 'bg-ink-950 text-paper-50' : 'bg-paper-100'}`}
             >
               <div>
                 <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${hot ? 'text-accent' : 'text-ink-500'}`}>
@@ -71,10 +71,9 @@ export default function Drops() {
                   </Link>
                 </div>
               </div>
-              <motion.div whileHover={{ rotate: -4, scale: 1.04 }} className="relative">
-                <div className="absolute inset-0" style={{ background: `radial-gradient(50% 50% at 50% 50%, ${s.colors.stripe}55, transparent)` }} />
-                <SneakerArt colors={s.colors} className="relative w-full -rotate-6 drop-shadow-[0_40px_40px_rgba(0,0,0,.3)]" />
-              </motion.div>
+              <TiltPhoto className="aspect-[4/3]" max={6}>
+                <Photo id={s.img} alt={`${s.name} ${s.colorway}`} className="size-full rounded-[24px]" sizes="(min-width:1024px) 40vw, 90vw" />
+              </TiltPhoto>
             </motion.article>
           )
         })}

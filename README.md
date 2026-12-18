@@ -27,16 +27,24 @@ Kairo is a portfolio concept for a sneaker label. The centrepiece is a **procedu
 | **Product viewer** | Product page | Drag to rotate, one-click explode |
 | **Customizer** | `/customize` | Six zones, any colour, heel initials, shuffle, undo, all rendered instantly |
 
-Cards, the bag and drops use a matching generated SVG side profile.
+Product cards, galleries, drops and the bag use **real photos**. The home hero is a real photo on a WebGL plane that bulges and splits colour under the cursor, and the lookbook is a draggable curved 3D gallery of photos. Custom designs, which have no photo, keep a generated side profile.
 
 ## Features
 
 - **Shop:** category tabs (synced to the URL), size, colour and price filters, sort, search, wishlist, mobile filter drawer
-- **Product:** 3D viewer, colourway switcher, size grid with sold-out sizes, size guide, size-required validation
+- **Product:** photo gallery with hover zoom plus a 3D tab, colourway switcher, size grid with sold-out sizes, size guide, size-required validation
 - **Customizer:** start from any colourway, six zones, 12-colour palette plus a free colour picker, heel initials (+$15), undo and shuffle
 - **Drops:** live countdowns and notify-me signups (saved locally)
 - **Bag drawer, then a 4-step checkout:** details, delivery, payment (card formatting, demo only), review, confirmation
 - Smooth scroll, velocity marquee, tilt cards, magnetic buttons, fully responsive
+
+## Quality pass
+
+- Real product photography (Unsplash, checked for visible third-party logos) with responsive `srcset`, lazy loading and a skeleton fade-in
+- Every 3D canvas sits in an error boundary: if WebGL or a texture fails, the page falls back to photos instead of going blank
+- `prefers-reduced-motion` turns off smooth scroll and renders 3D on demand instead of every frame
+- Vendor code split into cached `react`, `motion` and `three` chunks (entry bundle ~25 kB)
+- Open Graph and Twitter card tags, mobile layouts checked at 375px for horizontal overflow
 
 ## Tech stack
 
@@ -71,6 +79,6 @@ Deploys to Vercel or Netlify as-is (SPA rewrites included).
 
 <div align="center">
 
-Designed and developed by **Khizar Amin**, portfolio project. Kairo is a fictional brand. Photo from Unsplash.
+Designed and developed by **Khizar Amin**, portfolio project. Kairo is a fictional brand. Photos from Unsplash.
 
 </div>

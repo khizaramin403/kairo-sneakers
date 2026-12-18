@@ -1,19 +1,25 @@
 import { Suspense, useRef } from 'react'
+import Boundary from './Boundary'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Float, OrbitControls } from '@react-three/drei'
 import { useInView, useIsMobile } from '../../hooks/useMisc'
 import { Sneaker, Studio } from './Sneaker'
 
-export function LazyCanvas({ children, className = '', camera, ...rest }) {
+/** Respect the OS reduced-motion setting: render on demand instead of every frame */
+const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function LazyCanvas({ children, fallback = null, className = '', camera, ...rest }) {
   const [ref, inView] = useInView({ rootMargin: '300px' })
   const mounted = useRef(false)
   if (inView) mounted.current = true
   return (
     <div ref={ref} className={className}>
       {mounted.current && (
-        <Canvas frameloop={inView ? 'always' : 'never'} dpr={[1, 1.75]} camera={camera} gl={{ antialias: true, alpha: true }} {...rest}>
-          <Suspense fallback={null}>{children}</Suspense>
-        </Canvas>
+        <Boundary fallback={fallback}>
+          <Canvas frameloop={!inView ? 'never' : REDUCED ? 'demand' : 'always'} dpr={[1, 1.75]} camera={camera} gl={{ antialias: true, alpha: true }} {...rest}>
+            <Suspense fallback={null}>{children}</Suspense>
+          </Canvas>
+        </Boundary>
       )}
     </div>
   )
@@ -97,14 +103,16 @@ export function ExplodeScene({ colors, progress, center = false }) {
 /* Non-lazy canvas for the /showcase thumbnail (headless capture) */
 export function ShowcaseScene({ colors }) {
   return (
-    <Canvas dpr={1} camera={{ position: [3.9, 1.8, 5.3], fov: 34 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
-      <Suspense fallback={null}>
-        <Studio />
-        <group rotation={[0, 0.25, 0]}>
-          <Sneaker colors={colors} />
-        </group>
-        <ContactShadows position={[0, -1.25, 0]} opacity={0.4} scale={9} blur={2.4} far={3} />
-      </Suspense>
-    </Canvas>
+    <Boundary fallback={null}>
+      <Canvas dpr={1} camera={{ position: [3.9, 1.8, 5.3], fov: 34 }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}>
+        <Suspense fallback={null}>
+          <Studio />
+          <group rotation={[0, 0.25, 0]}>
+            <Sneaker colors={colors} />
+          </group>
+          <ContactShadows position={[0, -1.25, 0]} opacity={0.4} scale={9} blur={2.4} far={3} />
+        </Suspense>
+      </Canvas>
+    </Boundary>
   )
 }

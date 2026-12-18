@@ -36,7 +36,7 @@ export default function Tech() {
           </Reveal>
         ))}
       </section>
-      <section className="container-x grid gap-12 pb-24 lg:grid-cols-[1fr_1.3fr]">
+      <section className="container-x grid gap-12 pb-24 grid-cols-1 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <h2 className="h-display text-6xl sm:text-7xl">
             Runner 01 vs <span className="text-accent">the average runner</span>

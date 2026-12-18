@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { motion, useAnimationControls } from 'framer-motion'
-import { ArrowLeft, Heart, Layers, Move3d, Palette, Ruler, Truck } from 'lucide-react'
+import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
+import { ArrowLeft, Box, Heart, Layers, Move3d, Palette, Ruler, Truck } from 'lucide-react'
 import { ViewerScene } from '../components/three/Scenes'
-import SneakerArt from '../components/SneakerArt'
+import { Photo } from '../components/Photo'
+import ShoeCard from '../components/ShoeCard'
 import { Accordion, Button } from '../components/ui/Controls'
 import { Modal } from '../components/ui/Overlays'
 import { Reveal } from '../components/ui/Motion'
@@ -15,6 +16,10 @@ const GUIDE = SIZES.map((eu) => [eu, eu - 33, eu - 32.5, (eu * 0.667 - 0.7).toFi
 
 export default function Product() {
   const { id } = useParams()
+  return <ProductView key={id} id={id} />
+}
+
+function ProductView({ id }) {
   const s = shoes.find((x) => x.id === id)
   const nav = useNavigate()
   const { addToCart, favorites, toggleFavorite } = useApp()
@@ -22,9 +27,12 @@ export default function Product() {
   const [err, setErr] = useState(false)
   const [exploded, setExploded] = useState(false)
   const [guide, setGuide] = useState(false)
+  const [media, setMedia] = useState(s?.img)
+  const [lens, setLens] = useState({ on: false, x: 50, y: 50 })
   const shake = useAnimationControls()
   if (!s) return <NotFound />
   const ways = shoes.filter((x) => x.name === s.name)
+  const photos = [s.img, ...s.gallery]
 
   const add = () => {
     if (!size) {
@@ -32,7 +40,7 @@ export default function Product() {
       shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: 0.4 } })
       return
     }
-    addToCart({ id: s.id, name: `${s.name} ${s.colorway}`, price: s.price, colors: s.colors, options: { size: `EU ${size}` } })
+    addToCart({ id: s.id, name: `${s.name} ${s.colorway}`, price: s.price, img: s.img, colors: s.colors, options: { size: `EU ${size}` } })
   }
 
   return (
@@ -42,20 +50,57 @@ export default function Product() {
           <ArrowLeft size={15} /> Shop
         </Link>
       </div>
-      <section className="container-x mt-6 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-        <div className="relative lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]">
-          <div className="relative h-[420px] overflow-hidden rounded-[32px] bg-paper-100 sm:h-[540px] lg:h-full">
-            <div className="absolute inset-0" style={{ background: `radial-gradient(50% 50% at 50% 55%, ${s.colors.stripe}40, transparent)` }} />
-            <p className="h-display pointer-events-none absolute inset-x-0 top-6 select-none text-center text-[22vw] text-ink-950/[0.05] lg:text-[11vw]">{s.colorway}</p>
-            <ViewerScene colors={s.colors} explode={exploded ? 0.6 : 0} className="absolute inset-0" />
-            <div className="absolute bottom-5 left-5 flex gap-2">
-              <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-xs backdrop-blur">
-                <Move3d size={14} /> Drag to rotate
-              </span>
-              <button onClick={() => setExploded(!exploded)} aria-pressed={exploded} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur transition ${exploded ? 'bg-ink-950 text-paper-50' : 'bg-white/70 hover:bg-white'}`}>
-                <Layers size={14} /> {exploded ? 'Assemble' : 'Explode'}
+      <section className="container-x mt-6 grid gap-10 grid-cols-1 lg:grid-cols-[1.3fr_1fr]">
+        <div className="relative lg:sticky lg:top-24 lg:self-start">
+          <div
+            className={`relative aspect-[4/5] overflow-hidden rounded-[32px] bg-paper-100 sm:aspect-[5/4] lg:aspect-auto lg:h-[calc(100vh-13rem)] ${media === '3d' ? '' : 'cursor-zoom-in'}`}
+            onPointerMove={(e) => {
+              if (media === '3d') return
+              const r = e.currentTarget.getBoundingClientRect()
+              setLens({ on: true, x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 })
+            }}
+            onPointerLeave={() => setLens((l) => ({ ...l, on: false }))}
+          >
+            {media === '3d' ? (
+              <>
+                <ViewerScene colors={s.colors} explode={exploded ? 0.6 : 0} className="absolute inset-0" />
+                <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
+                  <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs backdrop-blur">
+                    <Move3d size={14} /> Drag to rotate · 3D colour study
+                  </span>
+                  <button onClick={() => setExploded(!exploded)} aria-pressed={exploded} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur transition ${exploded ? 'bg-ink-950 text-paper-50' : 'bg-white/80 hover:bg-white'}`}>
+                    <Layers size={14} /> {exploded ? 'Assemble' : 'Explode'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div key={media} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} className="absolute inset-0">
+                  <Photo
+                    id={media}
+                    alt={`${s.name} ${s.colorway}`}
+                    eager
+                    w={1600}
+                    sizes="(min-width:1024px) 60vw, 100vw"
+                    className="absolute inset-0"
+                    imgClassName="transition-transform duration-300 ease-out"
+                    imgStyle={{ transformOrigin: `${lens.x}% ${lens.y}%`, transform: `scale(${lens.on ? 1.9 : 1})` }}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            )}
+          </div>
+          <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Product media">
+            {photos.map((id, i) => (
+              <button key={id} role="tab" aria-selected={media === id} aria-label={`Photo ${i + 1}`} onClick={() => setMedia(id)} className={`relative size-20 shrink-0 overflow-hidden rounded-2xl border-2 transition ${media === id ? 'border-ink-950' : 'border-transparent opacity-70 hover:opacity-100'}`}>
+                <Photo id={id} alt="" w={200} sizes="80px" className="absolute inset-0" />
               </button>
-            </div>
+            ))}
+            <button role="tab" aria-selected={media === '3d'} onClick={() => setMedia('3d')} className={`grid size-20 shrink-0 place-items-center rounded-2xl border-2 bg-ink-950 text-paper-50 transition ${media === '3d' ? 'border-accent' : 'border-transparent hover:border-ink-950'}`}>
+              <span className="flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-wider">
+                <Box size={18} /> 3D
+              </span>
+            </button>
           </div>
         </div>
 
@@ -73,8 +118,8 @@ export default function Product() {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Colourways</p>
             <div className="flex gap-2">
               {ways.map((w) => (
-                <button key={w.id} onClick={() => nav(`/shoe/${w.id}`)} aria-label={w.colorway} className={`w-24 rounded-2xl border-2 bg-paper-100 p-2 transition ${w.id === s.id ? 'border-ink-950' : 'border-transparent hover:border-ink-900/20'}`}>
-                  <SneakerArt colors={w.colors} className="w-full" />
+                <button key={w.id} onClick={() => nav(`/shoe/${w.id}`)} aria-label={w.colorway} title={w.colorway} className={`relative size-20 overflow-hidden rounded-2xl border-2 transition ${w.id === s.id ? 'border-ink-950' : 'border-transparent opacity-80 hover:opacity-100'}`}>
+                  <Photo id={w.img} alt="" w={200} sizes="80px" className="absolute inset-0" />
                 </button>
               ))}
             </div>
@@ -134,19 +179,13 @@ export default function Product() {
 
       <section className="container-x py-20">
         <h2 className="h-display text-6xl">Also fresh</h2>
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
           {shoes
             .filter((x) => x.id !== s.id)
             .slice(0, 4)
             .map((x, i) => (
               <Reveal key={x.id} delay={i * 0.05}>
-                <Link to={`/shoe/${x.id}`} className="group block rounded-[24px] bg-paper-100 p-4">
-                  <SneakerArt colors={x.colors} className="w-full transition duration-500 group-hover:-rotate-6" />
-                  <p className="h-display mt-3 text-2xl">{x.name}</p>
-                  <p className="text-sm text-ink-600">
-                    {x.colorway} · {money(x.price)}
-                  </p>
-                </Link>
+                <ShoeCard s={x} quickAdd={false} />
               </Reveal>
             ))}
         </div>
