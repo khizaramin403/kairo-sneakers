@@ -1,10 +1,9 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { PageHeader } from '../components/layout/Layout'
-import { ExplodeScene } from '../components/three/Scenes'
+import { LAYERS, PHOTO_BG, ShoeStrata } from '../components/RealShoe'
 import { Button } from '../components/ui/Controls'
 import { CountUp, Reveal } from '../components/ui/Motion'
-import { shoes, tech } from '../data/shoes'
 
 const bars = [
   ['Energy return', 82, 58],
@@ -20,15 +19,14 @@ export default function Tech() {
   return (
     <>
       <PageHeader eyebrow="Tech" title="Under the hood" italic={[2]} />
-      <section ref={ref} className="relative h-[240vh] bg-ink-950 text-paper-50">
-        <div className="sticky top-0 h-screen overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(45%_45%_at_50%_55%,rgba(200,240,90,.16),transparent)]" />
-          <ExplodeScene colors={shoes[5].colors} progress={explode} center />
-          <p className="h-display pointer-events-none absolute bottom-10 left-0 right-0 text-center text-xs tracking-[0.3em] text-paper-400">Scroll to take it apart</p>
+      <section ref={ref} className="relative h-[240vh] text-ink-950" style={{ background: PHOTO_BG }}>
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+          <ShoeStrata progress={explode} className="w-full lg:px-[8vw]" />
+          <p className="h-display pointer-events-none absolute bottom-10 left-0 right-0 text-center text-xs tracking-[0.3em] text-ink-700">Scroll to take it apart</p>
         </div>
       </section>
       <section className="container-x grid gap-4 py-24 sm:grid-cols-2 lg:grid-cols-4">
-        {tech.map(([n, t, d], i) => (
+        {LAYERS.map(({ n, t, d }, i) => (
           <Reveal key={n} delay={i * 0.06} className="rounded-[28px] bg-paper-100 p-6">
             <p className="font-mono text-sm text-accent">{n}</p>
             <p className="h-display mt-10 text-4xl">{t}</p>

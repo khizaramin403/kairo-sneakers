@@ -2,18 +2,17 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Bell, Shuffle } from 'lucide-react'
-import { ExplodeScene, ViewerScene } from '../components/three/Scenes'
+import { LAYERS, PHOTO_BG, RecolorShoe, ShoeStrata, ZONES } from '../components/RealShoe'
 import { LiquidPhoto, PhotoRing } from '../components/three/PhotoScenes'
 import { Photo, TiltPhoto } from '../components/Photo'
 import ShoeCard from '../components/ShoeCard'
 import Countdown from '../components/Countdown'
 import { Button } from '../components/ui/Controls'
 import { Magnetic, Reveal, VelocityMarquee } from '../components/ui/Motion'
-import { PALETTE, PH, byId, drops, shoes, tech } from '../data/shoes'
+import { PH, byId, drops, shoes } from '../data/shoes'
 import { money, useApp } from '../context/AppContext'
 
 const ease = [0.22, 1, 0.36, 1]
-const TECH_COLORS = { base: '#1a1a1a', toe: '#0d0d0d', heel: '#c8f05a', stripe: '#c8f05a', sole: '#f3f2ee', laces: '#c8f05a' }
 const heroWays = [shoes[0], shoes[1], shoes[4], shoes[3]]
 
 function Hero() {
@@ -96,23 +95,23 @@ function Hero() {
 function Tech() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const explode = useTransform(scrollYProgress, [0.08, 0.55], [0, 1])
+  const explode = useTransform(scrollYProgress, [0.1, 0.6], [0, 1])
+  const headY = useTransform(scrollYProgress, [0, 1], [0, -80])
   return (
-    <section ref={ref} className="relative h-[280vh] bg-ink-950 text-paper-50">
-      <div className="sticky top-0 h-screen overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(45%_45%_at_50%_55%,rgba(255,90,31,.22),transparent)]" />
-        <ExplodeScene colors={TECH_COLORS} progress={explode} />
-        <div className="container-x pointer-events-none relative flex h-full flex-col justify-between py-24">
-          <h2 className="h-display text-6xl sm:text-8xl">
-            Five layers.
-            <br />
-            <span className="text-accent">Zero waste.</span>
+    <section ref={ref} className="relative h-[280vh] text-ink-950" style={{ background: PHOTO_BG }}>
+      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(255,255,255,.35),transparent)]" />
+        <motion.div style={{ y: headY }} className="container-x relative z-10 pt-24 sm:pt-28">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Anatomy · scroll to take it apart</p>
+          <h2 className="h-display mt-2 text-6xl sm:text-8xl">
+            Four layers. <span className="text-accent">Zero glue.</span>
           </h2>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4">
-            {tech.map(([n, t, d], i) => (
-              <TechLabel key={n} i={i} n={n} t={t} d={d} progress={explode} />
-            ))}
-          </div>
+        </motion.div>
+        <ShoeStrata progress={explode} className="relative flex flex-1 items-center justify-center lg:px-[8vw]" />
+        <div className="container-x relative z-10 grid grid-cols-2 gap-x-6 gap-y-4 pb-10 md:hidden">
+          {LAYERS.map((l, i) => (
+            <TechLabel key={l.n} i={i} n={l.n} t={l.t} d={l.d} progress={explode} />
+          ))}
         </div>
       </div>
     </section>
@@ -123,10 +122,10 @@ function TechLabel({ n, t, d, i, progress }) {
   const o = useTransform(progress, [0.15 + i * 0.17, 0.3 + i * 0.17], [0, 1])
   const y = useTransform(progress, [0.15 + i * 0.17, 0.3 + i * 0.17], [20, 0])
   return (
-    <motion.div style={{ opacity: o, y }} className="border-t border-white/15 pt-3">
+    <motion.div style={{ opacity: o, y }} className="border-t border-ink-950/20 pt-3">
       <p className="font-mono text-xs text-accent">{n}</p>
       <p className="h-display mt-1 text-2xl">{t}</p>
-      <p className="text-xs text-paper-400">{d}</p>
+      <p className="text-xs text-ink-700">{d}</p>
     </motion.div>
   )
 }
@@ -202,35 +201,50 @@ function Lookbook() {
   )
 }
 
+const SWATCHES = ['#f3f2ee', '#0d0d0d', '#ff5a1f', '#c8f05a', '#2f5bff', '#e8d5b5', '#d7263d', '#1f6f50', '#f5c7d1', '#6b4cff', '#ffd23f', '#8a8f98']
+const START = { upper: '#ffffff', collar: '#ffffff', sole: '#ffffff' }
+
 function CustomTeaser() {
-  const [colors, setColors] = useState(shoes[0].colors)
-  const shuffle = () => {
-    const pick = () => PALETTE[Math.floor(Math.random() * PALETTE.length)]
-    setColors({ base: pick(), toe: pick(), heel: pick(), stripe: pick(), sole: Math.random() > 0.3 ? '#f3f2ee' : pick(), laces: pick() })
-  }
+  const [colors, setColors] = useState({ upper: '#ff5a1f', collar: '#0d0d0d', sole: '#ffffff' })
+  const [zone, setZone] = useState('upper')
+  const pick = () => SWATCHES[Math.floor(Math.random() * SWATCHES.length)]
+  const shuffle = () => setColors({ upper: pick(), collar: pick(), sole: Math.random() > 0.4 ? '#ffffff' : pick() })
   return (
     <section className="relative overflow-hidden py-24 sm:py-32">
-      <div className="container-x grid items-center gap-10 grid-cols-1 lg:grid-cols-[1fr_1.2fr]">
+      <div className="container-x grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.25fr]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Customizer</p>
           <h2 className="h-display mt-3 text-6xl sm:text-8xl">
-            Six zones.
+            Your colours.
             <br />
-            Your rules.
+            Real leather.
           </h2>
-          <p className="mt-6 max-w-sm text-ink-600">Pick every colour, add your initials and see it in 3D. Built in 10 days.</p>
+          <p className="mt-6 max-w-sm text-ink-600">Tap a zone, pick a colour. What you see is the finished pair, not a render.</p>
+          <div className="mt-6 flex gap-2" role="tablist" aria-label="Zone">
+            {ZONES.map((z) => (
+              <button key={z.key} role="tab" aria-selected={zone === z.key} onClick={() => setZone(z.key)} className={`h-10 rounded-full border px-4 text-sm transition ${zone === z.key ? 'border-ink-950 bg-ink-950 text-paper-50' : 'border-ink-900/15 hover:border-ink-900/50'}`}>
+                {z.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 flex max-w-sm flex-wrap gap-2">
+            {SWATCHES.map((c) => (
+              <button key={c} onClick={() => setColors((o) => ({ ...o, [zone]: c === '#f3f2ee' ? '#ffffff' : c }))} aria-label={`Colour ${c}`} className="size-9 rounded-full border border-ink-900/15 shadow-inner transition hover:-translate-y-0.5 hover:scale-110" style={{ background: c }} />
+            ))}
+          </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/customize" variant="accent" icon={<ArrowUpRight size={16} />}>
               Start designing
             </Button>
-            <button onClick={shuffle} className="inline-flex h-12 items-center gap-2 rounded-full border border-ink-900/15 px-5 text-sm transition hover:border-ink-900/40">
+            <button onClick={shuffle} className="inline-flex h-12 items-center gap-2 rounded-full border border-ink-900/15 px-5 text-sm transition hover:border-ink-900/40 hover:bg-ink-950 hover:text-paper-50">
               <Shuffle size={15} /> Shuffle
+            </button>
+            <button onClick={() => setColors(START)} className="h-12 px-3 text-sm text-ink-600 underline-offset-4 transition hover:text-ink-950 hover:underline">
+              Reset
             </button>
           </div>
         </div>
-        <div className="relative h-[380px] rounded-[36px] bg-paper-100 sm:h-[500px]">
-          <ViewerScene colors={colors} autoRotate />
-        </div>
+        <RecolorShoe colors={colors} active={zone} onPick={setZone} className="h-[360px] rounded-[36px] sm:h-[520px]" />
       </div>
     </section>
   )
