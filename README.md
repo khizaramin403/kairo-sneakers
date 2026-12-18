@@ -14,7 +14,7 @@ React · Three.js · Framer Motion · Tailwind CSS
 
 ## Overview
 
-Kairo is a portfolio concept for a sneaker label. The centrepiece is a **procedural 3D sneaker built entirely in code**: shaped midsole with heel stack and toe spring, outsole, insole, a swept knit upper with six colour zones, laces, eyelets, tongue and heel tab. Every colourway and every custom design renders from that one model.
+Kairo is a portfolio concept for a sneaker label. The centrepiece is **one real sneaker photo taken apart in 3D**: its collar, upper, foam midsole and outsole are traced along the real seams, then pulled apart on scroll with a glowing carbon plate between them. The same photo powers the customiser, where each zone is recoloured on the real leather so the texture stays.
 
 > Frontend only. Catalogue data is in `src/data/shoes.js`. The bag is stored in `localStorage`. Ready to connect to Shopify or a custom backend.
 
@@ -22,18 +22,17 @@ Kairo is a portfolio concept for a sneaker label. The centrepiece is a **procedu
 
 | Scene | Where | What it does |
 |---|---|---|
-| **Hero sneaker** | Home | Spins as you scroll, leans toward the cursor, swaps colourways live |
-| **Exploded layers** | Home, `/tech` | Scroll pulls the outsole, midsole, insole, upper, tongue and laces apart |
-| **Product viewer** | Product page | Drag to rotate, one-click explode |
-| **Customizer** | `/customize` | Six zones, any colour, heel initials, shuffle, undo, all rendered instantly |
+| **Torn-apart shoe** | Home, `/tech`, 404 | A real photo split into four traced layers that separate in 3D as you scroll, with tilt toward the cursor |
+| **Layers view** | Product page | One click explodes the real shoe into its layers |
+| **Real-photo customiser** | Home, `/customize` | Upper, collar and sole recoloured on the real leather, with 3D tilt and hotspots |
 
-Product cards, galleries, drops and the bag use **real photos**. The home hero is a real photo on a WebGL plane that bulges and splits colour under the cursor, and the lookbook is a draggable curved 3D gallery of photos. Custom designs, which have no photo, keep a generated side profile.
+Product cards, galleries, drops and the bag use **real photos**. The home hero is a real photo on a WebGL plane that bulges and splits colour under the cursor, and the lookbook is a draggable curved 3D gallery of photos. The bag shows a generated side profile for custom pairs.
 
 ## Features
 
 - **Shop:** category tabs (synced to the URL), size, colour and price filters, sort, search, wishlist, mobile filter drawer
-- **Product:** photo gallery with hover zoom plus a 3D tab, colourway switcher, size grid with sold-out sizes, size guide, size-required validation
-- **Customizer:** start from any colourway, six zones, 12-colour palette plus a free colour picker, heel initials (+$15), undo and shuffle
+- **Product:** photo gallery with hover zoom plus a Layers tab, colourway switcher, size grid with sold-out sizes, size guide, size-required validation
+- **Customizer:** start from any colourway, three zones on the real photo, 12-colour palette plus a free colour picker, heel initials (+$15), undo and shuffle
 - **Drops:** live countdowns and notify-me signups (saved locally)
 - **Bag drawer, then a 4-step checkout:** details, delivery, payment (card formatting, demo only), review, confirmation
 - Smooth scroll, velocity marquee, tilt cards, magnetic buttons, fully responsive

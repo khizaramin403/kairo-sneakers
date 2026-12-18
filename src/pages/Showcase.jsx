@@ -1,4 +1,4 @@
-import { ShowcaseScene } from '../components/three/Scenes'
+import { RecolorShoe } from '../components/RealShoe'
 import { img, shoes } from '../data/shoes'
 
 /* 1600×1000 portfolio thumbnail */
@@ -29,8 +29,8 @@ export default function Showcase() {
           <img key={s.id} src={img(s.img, 500)} alt="" className="h-[240px] w-[200px] rounded-3xl object-cover" />
         ))}
         <div className="relative h-[240px] w-[200px] overflow-hidden rounded-3xl bg-ink-950">
-          <ShowcaseScene colors={{ base: '#1a1a1a', toe: '#0d0d0d', heel: '#c8f05a', stripe: '#c8f05a', sole: '#f3f2ee', laces: '#c8f05a' }} />
-          <span className="absolute left-3 top-3 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold uppercase text-white">3D</span>
+          <RecolorShoe colors={{ upper: '#1f1f1f', collar: '#c8f05a', sole: '#f3f2ee' }} className="size-full" />
+          <span className="absolute left-3 top-3 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold uppercase text-white">Custom</span>
         </div>
       </div>
     </div>

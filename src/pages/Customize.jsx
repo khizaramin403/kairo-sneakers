@@ -1,25 +1,28 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Layers, RotateCcw, Shuffle, Undo2 } from 'lucide-react'
-import { ViewerScene } from '../components/three/Scenes'
+import { RotateCcw, Shuffle, Undo2 } from 'lucide-react'
+import { RecolorShoe, ZONES } from '../components/RealShoe'
 import SneakerArt from '../components/SneakerArt'
 import { Photo } from '../components/Photo'
 import { Button } from '../components/ui/Controls'
-import { PALETTE, SIZES, ZONES, shoes } from '../data/shoes'
+import { PALETTE, SIZES, shoes } from '../data/shoes'
 import { money, useApp } from '../context/AppContext'
 
 const BASE = 220
+// The real photo has three paintable zones; presets map onto them
+const fromShoe = (s) => ({ upper: s.colors.base, collar: s.colors.heel, sole: s.colors.sole })
+// Six-zone palette kept for the bag thumbnail (SneakerArt)
+const toArt = (c) => ({ base: c.upper, toe: c.upper, heel: c.collar, stripe: c.collar, sole: c.sole, laces: '#f3f2ee' })
 
 export default function Customize() {
   const [params] = useSearchParams()
   const start = shoes.find((s) => s.id === params.get('from')) || shoes[1]
-  const [colors, setColors] = useState(start.colors)
+  const [colors, setColors] = useState(fromShoe(start))
   const [history, setHistory] = useState([])
-  const [zone, setZone] = useState('base')
+  const [zone, setZone] = useState('upper')
   const [initials, setInitials] = useState('')
   const [size, setSize] = useState(42)
-  const [exploded, setExploded] = useState(false)
   const { addToCart, toast } = useApp()
   const price = BASE + (initials ? 15 : 0)
 
@@ -29,12 +32,12 @@ export default function Customize() {
   }
   const preset = (s) => {
     setHistory((h) => [...h.slice(-20), colors])
-    setColors(s.colors)
+    setColors(fromShoe(s))
   }
   const shuffle = () => {
     const pick = () => PALETTE[Math.floor(Math.random() * PALETTE.length)]
     setHistory((h) => [...h.slice(-20), colors])
-    setColors({ base: pick(), toe: pick(), heel: pick(), stripe: pick(), sole: Math.random() > 0.35 ? '#f3f2ee' : pick(), laces: pick() })
+    setColors({ upper: pick(), collar: pick(), sole: Math.random() > 0.35 ? '#f3f2ee' : pick() })
   }
   const undo = () => {
     if (!history.length) return
@@ -45,19 +48,17 @@ export default function Customize() {
   return (
     <div className="grid min-h-screen grid-cols-1 pt-20 lg:h-screen lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
       <div className="relative h-[54vh] bg-paper-100 lg:h-full">
-        <div className="absolute inset-0" style={{ background: `radial-gradient(45% 45% at 50% 55%, ${colors[zone]}44, transparent)` }} />
-        <p className="h-display pointer-events-none absolute left-5 top-5 text-5xl sm:left-8 sm:top-8 sm:text-7xl">
+                <p className="h-display pointer-events-none absolute left-5 top-5 z-[1] text-5xl sm:left-8 sm:top-8 sm:text-7xl">
           Your <span className="text-accent">pair</span>
         </p>
-        <ViewerScene colors={colors} initials={initials} explode={exploded ? 0.8 : 0} className="absolute inset-0" />
-        <div className="absolute bottom-5 left-5 flex flex-wrap gap-2 sm:left-8">
+        <div className="absolute inset-0"><RecolorShoe colors={colors} active={zone} onPick={setZone} className="size-full" /></div>
+        <div className="absolute bottom-5 left-5 z-[1] flex flex-wrap gap-2 sm:left-8">
           {[
             [Undo2, 'Undo', undo, !history.length],
             [Shuffle, 'Shuffle', shuffle],
             [RotateCcw, 'Reset', () => preset(start)],
-            [Layers, exploded ? 'Assemble' : 'Explode', () => setExploded(!exploded)],
           ].map(([Icon, l, fn, dis]) => (
-            <button key={l} onClick={fn} disabled={dis} className="inline-flex h-9 items-center gap-2 rounded-full bg-white/80 px-3 text-xs font-medium backdrop-blur transition hover:bg-white disabled:opacity-40">
+            <button key={l} onClick={fn} disabled={dis} className="inline-flex h-9 items-center gap-2 rounded-full bg-white/80 px-3 text-xs font-medium backdrop-blur transition hover:-translate-y-0.5 hover:bg-white active:translate-y-0 disabled:opacity-40">
               <Icon size={14} /> {l}
             </button>
           ))}
@@ -78,15 +79,15 @@ export default function Customize() {
           <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Zone</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {ZONES.map((z) => (
-              <button key={z.id} onClick={() => setZone(z.id)} className={`relative flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition ${zone === z.id ? 'border-ink-950' : 'border-ink-900/10 hover:border-ink-900/30'}`}>
-                {zone === z.id && <motion.span layoutId="zone" className="absolute inset-0 rounded-xl bg-ink-950/[0.04]" />}
-                <span className="relative size-4 shrink-0 rounded-full border border-ink-900/20" style={{ background: colors[z.id] }} />
+              <button key={z.key} onClick={() => setZone(z.key)} className={`relative flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition ${zone === z.key ? 'border-ink-950' : 'border-ink-900/10 hover:border-ink-900/30'}`}>
+                {zone === z.key && <motion.span layoutId="zone" className="absolute inset-0 rounded-xl bg-ink-950/[0.04]" />}
+                <span className="relative size-4 shrink-0 rounded-full border border-ink-900/20" style={{ background: colors[z.key] }} />
                 <span className="relative truncate">{z.label}</span>
               </button>
             ))}
           </div>
 
-          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Colour · {ZONES.find((z) => z.id === zone).label}</p>
+          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Colour · {ZONES.find((z) => z.key === zone).label}</p>
           <div className="mt-3 grid grid-cols-6 gap-2">
             {PALETTE.map((c) => (
               <button key={c} onClick={() => paint(c)} aria-label={c} className={`aspect-square rounded-full border border-ink-900/15 transition hover:scale-110 ${colors[zone] === c ? 'ring-2 ring-ink-950 ring-offset-2 ring-offset-paper-50' : ''}`} style={{ background: c }} />
@@ -98,7 +99,7 @@ export default function Customize() {
             <span className="ml-auto font-mono text-xs text-ink-500">{colors[zone]}</span>
           </label>
 
-          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Initials on heel · +$15</p>
+          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Initials on the heel tab · +$15</p>
           <input value={initials} onChange={(e) => setInitials(e.target.value.replace(/[^a-z0-9]/gi, '').slice(0, 3).toUpperCase())} placeholder="Up to 3" className="field mt-3 font-display text-xl uppercase tracking-widest" aria-label="Initials" />
 
           <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-ink-500">Size (EU)</p>
@@ -118,14 +119,14 @@ export default function Customize() {
                 {money(price)}
               </motion.p>
             </div>
-            <SneakerArt colors={colors} className="w-24" />
+            <SneakerArt colors={toArt(colors)} className="w-24" />
           </div>
           <Button
             variant="accent"
             size="lg"
             className="mt-4 w-full"
             onClick={() => {
-              addToCart({ id: `custom-${Object.values(colors).join('')}-${initials}`, name: 'Runner 01 Custom', price, colors, options: { size: `EU ${size}`, initials } })
+              addToCart({ id: `custom-${Object.values(colors).join('')}-${initials}`, name: 'Court 02 Custom', price, colors: toArt(colors), options: { size: `EU ${size}`, initials } })
               toast('Saved to your bag. We start building on checkout.', 'success')
             }}
           >

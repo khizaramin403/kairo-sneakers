@@ -52,7 +52,7 @@ function Layer({ layer, i, progress, spread, showLabel }) {
 }
 
 /** Real photo of a sneaker, cut along its seams, that pulls apart in 3D as `progress` goes 0 → 1 */
-export function ShoeStrata({ progress, className = '' }) {
+export function ShoeStrata({ progress, className = '', labels = true, boxClassName = 'relative mx-auto w-[150vw] max-w-[1150px] sm:w-[120vw] lg:w-full' }) {
   const mobile = useIsMobile()
   const ref = useRef(null)
   const mx = useMotionValue(0)
@@ -70,9 +70,9 @@ export function ShoeStrata({ progress, className = '' }) {
   }
   return (
     <div ref={ref} onPointerMove={move} onPointerLeave={() => (mx.set(0), my.set(0))} className={className} style={{ perspective: 1400 }}>
-      <motion.div style={{ rotateX, rotateY: ry, transformStyle: 'preserve-3d' }} className="relative mx-auto aspect-[3/2] w-[150vw] max-w-[1150px] sm:w-[120vw] lg:w-full">
+      <motion.div style={{ rotateX, rotateY: ry, transformStyle: 'preserve-3d' }} className={`aspect-[3/2] ${boxClassName}`}>
         {LAYERS.map((l, i) => (
-          <Layer key={l.n} layer={l} i={i} progress={progress} spread={mobile ? 50 : 96} showLabel={!mobile} />
+          <Layer key={l.n} layer={l} i={i} progress={progress} spread={mobile ? 50 : 96} showLabel={labels && !mobile} />
         ))}
         {/* carbon plate between foam and rubber: the one part you can't photograph */}
         <motion.div style={{ opacity: plate, y: plateY, top: '49.2%', transformStyle: 'preserve-3d' }} className="absolute left-[24%] right-[20%] h-[3px] -translate-y-1/2 rounded-full bg-accent shadow-[0_0_24px_4px_rgba(255,90,31,.6)]" />

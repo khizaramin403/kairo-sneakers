@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
+import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue } from 'framer-motion'
 import { ArrowLeft, Box, Heart, Layers, Move3d, Palette, Ruler, Truck } from 'lucide-react'
-import { ViewerScene } from '../components/three/Scenes'
+import { PHOTO_BG, ShoeStrata } from '../components/RealShoe'
 import { Photo } from '../components/Photo'
 import ShoeCard from '../components/ShoeCard'
 import { Accordion, Button } from '../components/ui/Controls'
@@ -26,6 +26,11 @@ function ProductView({ id }) {
   const [size, setSize] = useState(null)
   const [err, setErr] = useState(false)
   const [exploded, setExploded] = useState(false)
+  const strata = useMotionValue(0)
+  useEffect(() => {
+    const c = animate(strata, exploded ? 1 : 0, { duration: 1.1, ease: [0.22, 1, 0.36, 1] })
+    return () => c.stop()
+  }, [exploded, strata])
   const [guide, setGuide] = useState(false)
   const [media, setMedia] = useState(s?.img)
   const [lens, setLens] = useState({ on: false, x: 50, y: 50 })
@@ -63,10 +68,11 @@ function ProductView({ id }) {
           >
             {media === '3d' ? (
               <>
-                <ViewerScene colors={s.colors} explode={exploded ? 0.6 : 0} className="absolute inset-0" />
+                <div className="absolute inset-0" style={{ background: PHOTO_BG }} />
+                <ShoeStrata progress={strata} labels={false} className="absolute inset-0" boxClassName="absolute left-[44%] top-1/2 w-[140%] -translate-x-1/2 -translate-y-[48%]" />
                 <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
                   <span className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs backdrop-blur">
-                    <Move3d size={14} /> Drag to rotate · 3D colour study
+                    <Move3d size={14} /> Move to tilt · Anatomy of every Kairo
                   </span>
                   <button onClick={() => setExploded(!exploded)} aria-pressed={exploded} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur transition ${exploded ? 'bg-ink-950 text-paper-50' : 'bg-white/80 hover:bg-white'}`}>
                     <Layers size={14} /> {exploded ? 'Assemble' : 'Explode'}
@@ -98,7 +104,7 @@ function ProductView({ id }) {
             ))}
             <button role="tab" aria-selected={media === '3d'} onClick={() => setMedia('3d')} className={`grid size-20 shrink-0 place-items-center rounded-2xl border-2 bg-ink-950 text-paper-50 transition ${media === '3d' ? 'border-accent' : 'border-transparent hover:border-ink-950'}`}>
               <span className="flex flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-wider">
-                <Box size={18} /> 3D
+                <Layers size={18} /> Layers
               </span>
             </button>
           </div>
